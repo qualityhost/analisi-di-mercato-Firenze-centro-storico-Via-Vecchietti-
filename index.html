@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Investimento Immobiliare - Via Vecchietti 1, Firenze</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Tuscan Luxury
+         Background: Warm Neutral (Cream/Beige - #FAFAF5)
+         Primary Text: Dark Grey (#1F2937)
+         Accents: Terracotta (#C05621) and Cypress Green (#2F5233)
+         Secondary: Gold/Sand (#D4A373)
+    -->
+
+    <!-- Application Structure Plan:
+         1. Header & Executive Summary: Immediate view of key metrics (KPIs) like ADR, Occupancy, Revenue.
+         2. Navigation: Sticky tab system to jump between analysis sections.
+         3. Section - Market Demand (Domanda): Seasonality and Tourist Origins using interactive charts.
+         4. Section - Competitor Analysis (Competitor): Breakdown of property types and amenities.
+         5. Section - Financial Projections (Economico): Revenue potential by apartment size.
+         6. Section - Strategy & Action (Strategia): Qualitative analysis, SWOT, Target personas, and Critical Dates.
+         7. Interactive Scenario Selector: User chooses investment strategy (Buy vs Rent-to-Rent vs Management) to see tailored advice.
+    -->
+
+    <!-- Visualization & Content Choices:
+         - KPIs: Big bold numbers for immediate impact. Goal: Inform.
+         - Seasonality Chart: Line/Bar combo to show ADR vs Occupancy correlation. Goal: Change/Trend.
+         - Origin Map Substitute: Horizontal Bar chart for top nationalities. Goal: Compare.
+         - Property Type Breakdown: Doughnut chart. Goal: Proportion.
+         - Strategy Cards: Interactive grid with hover effects for SWOT. Goal: Inform/Engage.
+         - Calendar List: Styled list for key dates. Goal: Planning.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used (FontAwesome font icons only). NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #FAFAF5; /* Cream/Warm Neutral */
+            color: #1F2937;
+        }
+        h1, h2, h3, h4, .serif {
+            font-family: 'Playfair Display', serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 350px;
+            margin: 0 auto;
+        }
+        .nav-link.active {
+            border-bottom: 3px solid #C05621; /* Terracotta */
+            color: #2F5233; /* Cypress Green */
+            font-weight: 700;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        .btn-primary {
+            background-color: #2F5233;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #1a331d;
+        }
+        .highlight-text {
+            color: #C05621;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <i class="fa-solid fa-city text-3xl text-[#2F5233]"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900 serif">Investi-Firenze</h1>
+                        <p class="text-xs text-gray-500 tracking-wider uppercase">Analisi Via Vecchietti 1 • 2024</p>
+                    </div>
+                </div>
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex space-x-8">
+                    <button onclick="scrollToSection('dashboard')" class="nav-link active text-gray-600 hover:text-gray-900 px-3 py-2 text-sm font-medium">Dashboard</button>
+                    <button onclick="scrollToSection('demand')" class="nav-link text-gray-600 hover:text-gray-900 px-3 py-2 text-sm font-medium">Domanda & Trend</button>
+                    <button onclick="scrollToSection('competitors')" class="nav-link text-gray-600 hover:text-gray-900 px-3 py-2 text-sm font-medium">Competitor</button>
+                    <button onclick="scrollToSection('strategy')" class="nav-link text-gray-600 hover:text-gray-900 px-3 py-2 text-sm font-medium">Strategia</button>
+                </nav>
+            </div>
+        </div>
+        <!-- Mobile Menu Indicator (Simplified) -->
+        <div class="md:hidden bg-[#2F5233] text-white text-center text-xs py-1">
+            Menu navigazione in alto (scorri per esplorare)
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        
+        <!-- DASHBOARD HERO -->
+        <section id="dashboard" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="text-center mb-10">
+                <h2 class="text-4xl font-bold text-gray-900 serif mb-4">Executive Summary</h2>
+                <p class="max-w-2xl mx-auto text-lg text-gray-600">
+                    Via Vecchietti è nel cuore del lusso fiorentino, adiacente a Piazza della Repubblica. I dati del 2024 confermano una destinazione "High-Yield" con forte componente internazionale.
+                </p>
+            </div>
+
+            <!-- KPI Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <!-- KPI 1 -->
+                <div class="card p-6 border-l-4 border-[#C05621]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 uppercase">Prezzo Medio (ADR)</p>
+                            <p class="text-3xl font-bold text-gray-900">€315</p>
+                        </div>
+                        <div class="p-3 bg-orange-100 rounded-full">
+                            <i class="fa-solid fa-euro-sign text-[#C05621]"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Media annua (picchi di €550+)</p>
+                </div>
+
+                <!-- KPI 2 -->
+                <div class="card p-6 border-l-4 border-[#2F5233]">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 uppercase">Occupazione Media</p>
+                            <p class="text-3xl font-bold text-gray-900">78%</p>
+                        </div>
+                        <div class="p-3 bg-green-100 rounded-full">
+                            <i class="fa-solid fa-calendar-check text-[#2F5233]"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">+5% rispetto al 2023</p>
+                </div>
+
+                <!-- KPI 3 -->
+                <div class="card p-6 border-l-4 border-blue-600">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 uppercase">RevPAR Mensile</p>
+                            <p class="text-3xl font-bold text-gray-900">€7.371</p>
+                        </div>
+                        <div class="p-3 bg-blue-100 rounded-full">
+                            <i class="fa-solid fa-chart-line text-blue-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Revenue Per Available Rental</p>
+                </div>
+
+                <!-- KPI 4 -->
+                <div class="card p-6 border-l-4 border-purple-600">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 uppercase">Voto Recensioni</p>
+                            <p class="text-3xl font-bold text-gray-900">4.82</p>
+                        </div>
+                        <div class="p-3 bg-purple-100 rounded-full">
+                            <i class="fa-solid fa-star text-purple-600"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Standard qualitativo molto alto</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DEMAND & SEASONALITY -->
+        <section id="demand" class="bg-white py-12 border-t border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-8">
+                    <h3 class="text-2xl font-bold text-[#2F5233] serif mb-2">Domanda e Stagionalità</h3>
+                    <p class="text-gray-600">
+                        Analisi dei flussi turistici per l'area del Centro Storico (Duomo/Repubblica). Il grafico sottostante mostra la correlazione tra tassi di occupazione e prezzo medio giornaliero durante l'anno.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Chart Column -->
+                    <div class="lg:col-span-2 bg-[#FAFAF5] p-6 rounded-xl shadow-inner">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="font-bold text-gray-800">Trend Mensile: ADR vs Occupazione</h4>
+                            <div class="space-x-2">
+                                <button onclick="updateChartType('line')" class="text-xs bg-white border border-gray-300 px-2 py-1 rounded hover:bg-gray-50">Linee</button>
+                                <button onclick="updateChartType('bar')" class="text-xs bg-white border border-gray-300 px-2 py-1 rounded hover:bg-gray-50">Barre</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="seasonalityChart"></canvas>
+                        </div>
+                        <p class="text-xs text-center text-gray-500 mt-2 italic">Dati stimati su base storica e proiezioni 2024</p>
+                    </div>
+
+                    <!-- Details Column -->
+                    <div class="space-y-6">
+                        <!-- Origin Card -->
+                        <div class="card p-5">
+                            <h4 class="font-bold text-gray-800 mb-4 border-b pb-2">Provenienza Turisti</h4>
+                            <div class="chart-container" style="height: 200px;">
+                                <canvas id="originChart"></canvas>
+                            </div>
+                            <ul class="mt-4 text-sm text-gray-600 space-y-2">
+                                <li><i class="fa-solid fa-plane text-[#C05621] w-5"></i> <strong>USA (40%):</strong> Alto spendenti, prenotano con largo anticipo.</li>
+                                <li><i class="fa-solid fa-train text-gray-500 w-5"></i> <strong>Italia (20%):</strong> Turismo weekend e eventi.</li>
+                                <li><i class="fa-solid fa-earth-europe text-blue-500 w-5"></i> <strong>UK/Europa (25%):</strong> Coppie e cultura.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Seasonality Stats -->
+                        <div class="card p-5 bg-[#2F5233] text-white">
+                            <h4 class="font-bold mb-2">Stagionalità</h4>
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <span class="block text-gray-300 text-xs uppercase">Alta Stagione</span>
+                                    <span class="font-semibold">Mag - Set</span>
+                                </div>
+                                <div>
+                                    <span class="block text-gray-300 text-xs uppercase">Bassa Stagione</span>
+                                    <span class="font-semibold">Nov, Gen, Feb</span>
+                                </div>
+                                <div class="col-span-2 border-t border-green-700 pt-2 mt-2">
+                                    <span class="block text-gray-300 text-xs uppercase">Picchi Eventi</span>
+                                    <span class="font-semibold">Pitti Uomo (Gen/Giu), Pasqua</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COMPETITOR & OFFER -->
+        <section id="competitors" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                
+                <!-- Text Content -->
+                <div>
+                    <h3 class="text-2xl font-bold text-[#2F5233] serif mb-4">Competitor e Offerta Ricettiva</h3>
+                    <p class="text-gray-600 mb-6">
+                        L'area di Via Vecchietti è satura di offerte di alta qualità. Per emergere non basta "esserci", bisogna eccellere. La maggioranza delle strutture sono appartamenti interi gestiti professionalmente.
+                    </p>
+                    
+                    <div class="space-y-4">
+                        <div class="card p-4 flex flex-col sm:flex-row gap-4">
+                            <div class="flex-shrink-0 flex items-center justify-center w-12 h-12 bg-orange-100 rounded-full text-[#C05621]">
+                                <i class="fa-solid fa-home text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-gray-900">Tipologia Prevalente</h5>
+                                <p class="text-sm text-gray-600">L'85% dell'offerta è costituita da interi appartamenti. I monolocali (Studio) e i bilocali (1 Bedroom) dominano il mercato, rispondendo alla domanda di coppie.</p>
+                            </div>
+                        </div>
+
+                        <div class="card p-4 flex flex-col sm:flex-row gap-4">
+                            <div class="flex-shrink-0 flex items-center justify-center w-12 h-12 bg-blue-100 rounded-full text-blue-600">
+                                <i class="fa-solid fa-tags text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-gray-900">Analisi Prezzi (ADR)</h5>
+                                <ul class="text-sm text-gray-600 mt-1 space-y-1">
+                                    <li class="flex justify-between"><span>Monolocale:</span> <span class="font-mono font-bold">€180 - €240</span></li>
+                                    <li class="flex justify-between"><span>Bilocale (1 Camera):</span> <span class="font-mono font-bold">€250 - €350</span></li>
+                                    <li class="flex justify-between"><span>Trilocale (2 Camere):</span> <span class="font-mono font-bold">€400 - €550</span></li>
+                                    <li class="flex justify-between highlight-text font-semibold"><span>Ville/Attici Luxury:</span> <span class="font-mono">€800+</span></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="card p-4 flex flex-col sm:flex-row gap-4">
+                            <div class="flex-shrink-0 flex items-center justify-center w-12 h-12 bg-red-100 rounded-full text-red-600">
+                                <i class="fa-solid fa-thumbs-down text-xl"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-gray-900">Criticità Comuni (Recensioni)</h5>
+                                <p class="text-sm text-gray-600">Rumore notturno (centro storico), Wi-Fi instabile in palazzi antichi, mancanza di ascensore (critico per clienti USA).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visuals -->
+                <div class="bg-white p-6 rounded-xl shadow-lg border border-gray-100">
+                    <h4 class="font-bold text-center mb-6 text-gray-800">Mix Tipologia Immobili</h4>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="propertyTypeChart"></canvas>
+                    </div>
+                    
+                    <div class="mt-8 grid grid-cols-2 gap-4">
+                        <div class="text-center p-3 bg-gray-50 rounded">
+                            <span class="block text-2xl font-bold text-[#2F5233]">4.8</span>
+                            <span class="text-xs text-gray-500 uppercase">Rating Medio</span>
+                        </div>
+                        <div class="text-center p-3 bg-gray-50 rounded">
+                            <span class="block text-2xl font-bold text-[#2F5233]">285</span>
+                            <span class="text-xs text-gray-500 uppercase">Annunci Attivi (Raggio 500m)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STRATEGY SECTION -->
+        <section id="strategy" class="bg-[#FAFAF5] py-12 border-t border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <div class="text-center mb-10">
+                    <span class="bg-[#C05621] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">Piano d'Azione</span>
+                    <h3 class="text-3xl font-bold text-[#2F5233] serif mt-3">Analisi Strategica per l'Investitore</h3>
+                    <p class="text-gray-600 max-w-2xl mx-auto mt-2">
+                        Seleziona la modalità di investimento per vedere i suggerimenti specifici.
+                    </p>
+                </div>
+
+                <!-- Interactive Strategy Selector -->
+                <div class="flex flex-wrap justify-center gap-4 mb-8">
+                    <button onclick="setStrategy('rent')" id="btn-rent" class="strategy-btn px-6 py-3 rounded-full border-2 border-[#2F5233] text-[#2F5233] font-bold hover:bg-[#2F5233] hover:text-white transition shadow-sm">
+                        <i class="fa-solid fa-key mr-2"></i> Sub-Affitto (Arbitrage)
+                    </button>
+                    <button onclick="setStrategy('manage')" id="btn-manage" class="strategy-btn px-6 py-3 rounded-full border-2 border-[#2F5233] text-[#2F5233] font-bold hover:bg-[#2F5233] hover:text-white transition shadow-sm">
+                        <i class="fa-solid fa-handshake mr-2"></i> Property Management
+                    </button>
+                    <button onclick="setStrategy('buy')" id="btn-buy" class="strategy-btn px-6 py-3 rounded-full border-2 border-[#2F5233] text-[#2F5233] font-bold hover:bg-[#2F5233] hover:text-white transition shadow-sm">
+                        <i class="fa-solid fa-building mr-2"></i> Acquisto (Buy to Let)
+                    </button>
+                </div>
+
+                <!-- Dynamic Strategy Content -->
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-12 border border-gray-100">
+                    <div class="p-8">
+                        <div id="strategy-content">
+                            <!-- Default Content (Initial State) -->
+                            <div class="text-center py-8">
+                                <i class="fa-solid fa-chart-pie text-5xl text-gray-300 mb-4"></i>
+                                <h4 class="text-xl font-bold text-gray-800">Scegli una strategia sopra</h4>
+                                <p class="text-gray-500">Clicca su uno dei bottoni per visualizzare l'analisi SWOT specifica e i consigli operativi.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 px-8 py-4 border-t border-gray-100 flex justify-between items-center flex-wrap gap-2">
+                        <span class="text-sm font-bold text-gray-600">Target Consigliato:</span>
+                        <span class="text-sm text-[#2F5233] font-medium bg-green-100 px-3 py-1 rounded-full">Coppie Americane "Affluent"</span>
+                        <span class="text-sm text-[#2F5233] font-medium bg-green-100 px-3 py-1 rounded-full">Famiglie Luxury (4 pax)</span>
+                    </div>
+                </div>
+
+                <!-- Calendar & Opportunities -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="card p-6">
+                        <h4 class="font-bold text-xl text-[#2F5233] serif mb-4">Date Chiave 2024/2025</h4>
+                        <p class="text-sm text-gray-500 mb-4">Periodi in cui è possibile massimizzare i prezzi (+30-50% ADR).</p>
+                        <ul class="space-y-3">
+                            <li class="flex items-start">
+                                <span class="font-bold text-[#C05621] w-24 flex-shrink-0">Gennaio 9-12</span>
+                                <span class="text-sm text-gray-700"><strong>Pitti Immagine Uomo:</strong> Domanda business altissima. Target: Fashion buyer.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="font-bold text-[#C05621] w-24 flex-shrink-0">Marzo 31</span>
+                                <span class="text-sm text-gray-700"><strong>Pasqua:</strong> Inizio ufficiale alta stagione. Target: Famiglie.</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="font-bold text-[#C05621] w-24 flex-shrink-0">Giu - Lug</span>
+                                <span class="text-sm text-gray-700"><strong>Firenze Rocks & Eventi:</strong> Alta occupazione continua.</span>
+                            </li>
+                             <li class="flex items-start">
+                                <span class="font-bold text-[#C05621] w-24 flex-shrink-0">Dicembre</span>
+                                <span class="text-sm text-gray-700"><strong>Immacolata & Natale:</strong> Turismo shopping di lusso.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="card p-6 bg-[#2F5233] text-white">
+                        <h4 class="font-bold text-xl serif mb-4 text-white">Le 3 Mosse per Emergere</h4>
+                        <ol class="space-y-4 list-decimal list-inside text-gray-100">
+                            <li class="pl-2">
+                                <strong class="text-white">Design & Comfort Acustico:</strong>
+                                <p class="text-sm mt-1 ml-5 opacity-90">Via Vecchietti è trafficata. Investi in infissi insonorizzati e comunica questa feature. Arreda con stile "Tuscan Contemporary" (non il solito rustico).</p>
+                            </li>
+                            <li class="pl-2">
+                                <strong class="text-white">Concierge Digitale:</strong>
+                                <p class="text-sm mt-1 ml-5 opacity-90">Il target Luxury vuole servizi. Offri prenotazioni musei, transfer NCC e chef a domicilio direttamente tramite QR code in casa.</p>
+                            </li>
+                            <li class="pl-2">
+                                <strong class="text-white">Channel Mix Aggressivo:</strong>
+                                <p class="text-sm mt-1 ml-5 opacity-90">Non solo Airbnb. Usa Booking.com per la visibilità, ma punta a VRBO per le famiglie USA e crea un sito diretto per il remarketing.</p>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-sm text-gray-400">Generato da Canvas Analyst per Investitore Immobiliare.</p>
+            <p class="text-xs text-gray-600 mt-2">Dati stimati a scopo dimostrativo basati su trend di mercato 2024.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA STORAGE ---
+        // Mock data representing AirDNA-style extraction for Via Vecchietti area
+        const marketData = {
+            monthly: {
+                labels: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+                adr: [210, 205, 240, 290, 350, 380, 370, 340, 360, 310, 230, 280],
+                occupancy: [55, 60, 72, 80, 88, 92, 90, 85, 91, 82, 65, 75]
+            },
+            origins: {
+                labels: ['USA', 'Italia', 'Regno Unito', 'Francia', 'Germania', 'Altro'],
+                data: [40, 20, 12, 8, 7, 13]
+            },
+            propertyTypes: {
+                labels: ['Intera Casa (1 Camera)', 'Intera Casa (2 Camere)', 'Intera Casa (Studio)', 'Stanza Privata'],
+                data: [45, 30, 20, 5]
+            },
+            strategies: {
+                rent: {
+                    title: "Affitto e Sub-Affitto (Arbitrage)",
+                    swot: `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-green-50 p-4 rounded border border-green-200">
+                                <h5 class="font-bold text-green-800">Punti di Forza</h5>
+                                <ul class="text-sm list-disc ml-4 text-green-700">
+                                    <li>Basso capitale iniziale (caparra + arredo).</li>
+                                    <li>Cash flow immediato.</li>
+                                    <li>Flessibilità di uscita.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded border border-red-200">
+                                <h5 class="font-bold text-red-800">Rischi</h5>
+                                <ul class="text-sm list-disc ml-4 text-red-700">
+                                    <li>Dipendenza dai regolamenti condominiali/comunali.</li>
+                                    <li>Margine compresso dall'affitto al proprietario.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <h5 class="font-bold text-gray-800">Consiglio Operativo:</h5>
+                            <p class="text-sm text-gray-600">Cerca trilocali datati ma in palazzi prestigiosi. Ristruttura leggermente (Home Staging) per giustificare un prezzo premium. Negozia clausola di subaffitto esplicita.</p>
+                        </div>
+                    `
+                },
+                manage: {
+                    title: "Property Management",
+                    swot: `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-green-50 p-4 rounded border border-green-200">
+                                <h5 class="font-bold text-green-800">Punti di Forza</h5>
+                                <ul class="text-sm list-disc ml-4 text-green-700">
+                                    <li>Rischio finanziario quasi nullo.</li>
+                                    <li>Scalabilità veloce (gestione di più unità).</li>
+                                </ul>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded border border-red-200">
+                                <h5 class="font-bold text-red-800">Rischi</h5>
+                                <ul class="text-sm list-disc ml-4 text-red-700">
+                                    <li>Alta concorrenza sulle fee (media 20-25%).</li>
+                                    <li>Gestione proprietari esigenti.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <h5 class="font-bold text-gray-800">Consiglio Operativo:</h5>
+                            <p class="text-sm text-gray-600">Offri un servizio "All-Inclusive" al 30% giustificato da revenue management avanzato. Punta sui proprietari di immobili ereditati che non hanno tempo di gestirli.</p>
+                        </div>
+                    `
+                },
+                buy: {
+                    title: "Acquisto (Buy to Let)",
+                    swot: `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-green-50 p-4 rounded border border-green-200">
+                                <h5 class="font-bold text-green-800">Punti di Forza</h5>
+                                <ul class="text-sm list-disc ml-4 text-green-700">
+                                    <li>Patrimonializzazione in zona ultra-prime.</li>
+                                    <li>Controllo totale dell'asset.</li>
+                                    <li>Nessun rischio di sfratto.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded border border-red-200">
+                                <h5 class="font-bold text-red-800">Rischi</h5>
+                                <ul class="text-sm list-disc ml-4 text-red-700">
+                                    <li>Capitale immobilizzato elevato (Prezzi €6.000-8.000/mq).</li>
+                                    <li>ROI percentuale più basso rispetto all'arbitrage.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <h5 class="font-bold text-gray-800">Consiglio Operativo:</h5>
+                            <p class="text-sm text-gray-600">Punta a Bilocali con vista o terrazza. La "feature unica" protegge il valore dell'immobile e garantisce occupancy anche in bassa stagione.</p>
+                        </div>
+                    `
+                }
+            }
+        };
+
+        // --- CHART INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initSeasonalityChart('line');
+            initOriginChart();
+            initPropertyTypeChart();
+            
+            // Set default strategy
+            setStrategy('buy');
+        });
+
+        let seasonalityChartInstance = null;
+
+        function initSeasonalityChart(type) {
+            const ctx = document.getElementById('seasonalityChart').getContext('2d');
+            
+            if (seasonalityChartInstance) {
+                seasonalityChartInstance.destroy();
+            }
+
+            seasonalityChartInstance = new Chart(ctx, {
+                type: type, // 'line' or 'bar'
+                data: {
+                    labels: marketData.monthly.labels,
+                    datasets: [
+                        {
+                            label: 'ADR (Prezzo Medio €)',
+                            data: marketData.monthly.adr,
+                            borderColor: '#C05621',
+                            backgroundColor: 'rgba(192, 86, 33, 0.5)',
+                            yAxisID: 'y',
+                            order: 1,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Occupazione (%)',
+                            data: marketData.monthly.occupancy,
+                            borderColor: '#2F5233',
+                            backgroundColor: 'rgba(47, 82, 51, 0.2)',
+                            type: 'line', // Always line for occupancy context
+                            yAxisID: 'y1',
+                            order: 0,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.dataset.yAxisID === 'y' ? '€' + context.parsed.y : context.parsed.y + '%';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Prezzo (€)' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                            title: { display: true, text: 'Occupazione (%)' },
+                            max: 100
+                        },
+                    }
+                }
+            });
+        }
+
+        function updateChartType(type) {
+            // Re-init chart with new type for the main dataset, keeping occupancy as line
+            const ctx = document.getElementById('seasonalityChart').getContext('2d');
+            if (seasonalityChartInstance) {
+                seasonalityChartInstance.config.type = type;
+                // Ensure occupancy stays as line if main is bar, or follows suit
+                seasonalityChartInstance.data.datasets[0].type = type; 
+                seasonalityChartInstance.update();
+            }
+        }
+
+        function initOriginChart() {
+            const ctx = document.getElementById('originChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: marketData.origins.labels,
+                    datasets: [{
+                        label: 'Provenienza (%)',
+                        data: marketData.origins.data,
+                        backgroundColor: [
+                            '#2F5233', '#C05621', '#D4A373', '#A0AEC0', '#718096', '#E2E8F0'
+                        ],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Horizontal bar
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { display: false } // Cleaner look
+                    }
+                }
+            });
+        }
+
+        function initPropertyTypeChart() {
+            const ctx = document.getElementById('propertyTypeChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: marketData.propertyTypes.labels,
+                    datasets: [{
+                        data: marketData.propertyTypes.data,
+                        backgroundColor: [
+                            '#2F5233', // 1 Bed (Primary)
+                            '#C05621', // 2 Bed
+                            '#D4A373', // Studio
+                            '#E2E8F0'  // Room
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12 }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // --- INTERACTION LOGIC ---
+
+        function setStrategy(type) {
+            // Update Buttons
+            document.querySelectorAll('.strategy-btn').forEach(btn => {
+                btn.classList.remove('bg-[#2F5233]', 'text-white');
+                btn.classList.add('text-[#2F5233]');
+            });
+            document.getElementById(`btn-${type}`).classList.add('bg-[#2F5233]', 'text-white');
+            document.getElementById(`btn-${type}`).classList.remove('text-[#2F5233]');
+
+            // Update Content
+            const container = document.getElementById('strategy-content');
+            const data = marketData.strategies[type];
+            
+            container.innerHTML = `
+                <div class="animate-fade-in">
+                    <h4 class="text-2xl font-bold text-[#2F5233] mb-4 flex items-center">
+                        ${data.title}
+                    </h4>
+                    ${data.swot}
+                </div>
+            `;
+        }
+
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            const headerOffset = 80;
+            const elementPosition = element.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+        
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: "smooth"
+            });
+            
+            // Update active state
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+    </script>
+</body>
+</html>
